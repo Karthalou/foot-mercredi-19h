@@ -17,7 +17,9 @@ const lastWed = () => { const d = new Date(); d.setDate(d.getDate() - ((d.getDay
 
 /* ---------- connexion à Supabase ---------- */
 const configured = CFG.SUPABASE_URL && !/VOTRE/.test(CFG.SUPABASE_URL + CFG.SUPABASE_KEY);
-const sb = configured && window.supabase ? window.supabase.createClient(CFG.SUPABASE_URL, CFG.SUPABASE_KEY) : null;
+// Tolère une adresse copiée avec /rest/v1/ à la fin : seule la racine du projet est attendue
+const BASE_URL = String(CFG.SUPABASE_URL || '').trim().replace(/\/(rest|auth)\/v1\/?.*$/, '').replace(/\/+$/, '');
+const sb = configured && window.supabase ? window.supabase.createClient(BASE_URL, String(CFG.SUPABASE_KEY).trim()) : null;
 
 let DATA = {players: [], matches: []};
 let USER = null, EDITOR = false, LOADED = false, ERR = '';
